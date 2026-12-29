@@ -1,0 +1,44 @@
+PRACTICE COMMANDS - Spanning Tree Protocol
+============================================================
+
+HOW TO PRACTISE
+1. Start an empty Packet Tracer file and add the devices listed below.
+2. Cable them exactly as shown. Add a serial module to a router if it has no serial ports.
+3. Click a router or switch > CLI. Answer "no" if asked to start the setup dialog.
+4. Type the commands one line at a time. Lines starting with ! are explanations.
+5. Run the tests at the end.
+
+DEVICES
+  Switch0 (2950-24)
+  Switch1 (2950-24)
+  Switch2 (2950-24)
+  Switch3 (2950-24)
+
+CABLING
+  Switch0 Fa0/1  <-->  Switch1 Fa0/1
+  Switch0 Fa0/2  <-->  Switch2 Fa0/2
+  Switch1 Fa0/2  <-->  Switch3 Fa0/2
+  Switch2 Fa0/1  <-->  Switch3 Fa0/1
+
+------------------------------------------------------------
+DEVICE: Switch0
+------------------------------------------------------------
+enable
+configure terminal
+
+spanning-tree vlan 1 priority 24577
+
+end
+write memory
+
+DEVICE: Switch1 - no configuration needed (defaults).
+
+DEVICE: Switch2 - no configuration needed (defaults).
+
+DEVICE: Switch3 - no configuration needed (defaults).
+
+============================================================
+TEST YOUR WORK
+(Wait about a minute for links and routing to come up.)
+  On each switch: show spanning-tree
+     Expected: Switch0 is root; Switch3 Fa0/2 is expected to be blocking

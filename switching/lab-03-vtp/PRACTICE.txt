@@ -1,0 +1,111 @@
+PRACTICE COMMANDS - VLAN Trunking Protocol (VTP)
+============================================================
+
+HOW TO PRACTISE
+1. Start an empty Packet Tracer file and add the devices listed below.
+2. Cable them exactly as shown. Add a serial module to a router if it has no serial ports.
+3. Click a router or switch > CLI. Answer "no" if asked to start the setup dialog.
+4. Type the commands one line at a time. Lines starting with ! are explanations.
+5. Run the tests at the end.
+
+DEVICES
+  Multilayer Switch0 (3560-24PS)
+  Multilayer Switch1 (3560-24PS)
+  PC0 (PC-PT)
+  PC1 (PC-PT)
+  PC2 (PC-PT)
+  PC3 (PC-PT)
+
+CABLING
+  Multilayer Switch0 Fa0/24  <-->  Multilayer Switch1 Fa0/24
+  PC0 Fa0  <-->  Multilayer Switch0 Fa0/1
+  PC1 Fa0  <-->  Multilayer Switch0 Fa0/2
+  PC2 Fa0  <-->  Multilayer Switch1 Fa0/1
+  PC3 Fa0  <-->  Multilayer Switch1 Fa0/2
+
+PCs AND SERVERS (Desktop > IP Configuration)
+  PC0: IP 192.168.10.1  Mask 255.255.255.0
+  PC1: IP 192.168.20.1  Mask 255.255.255.0
+  PC2: IP 192.168.10.2  Mask 255.255.255.0
+  PC3: IP 192.168.20.2  Mask 255.255.255.0
+
+------------------------------------------------------------
+DEVICE: Multilayer Switch0
+------------------------------------------------------------
+enable
+configure terminal
+hostname SwitchA
+
+! VTP settings
+vtp domain cisco
+vtp password abc123
+vtp mode server
+vtp version 2
+
+! Create the VLANs
+vlan 10
+exit
+vlan 20
+exit
+vlan 30
+exit
+
+interface FastEthernet0/1
+ switchport mode access
+ switchport access vlan 10
+exit
+
+interface FastEthernet0/2
+ switchport mode access
+ switchport access vlan 20
+exit
+
+interface FastEthernet0/24
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+DEVICE: Multilayer Switch1
+------------------------------------------------------------
+enable
+configure terminal
+hostname SwitchB
+
+! VTP settings
+vtp domain cisco
+vtp password abc123
+vtp mode client
+
+interface FastEthernet0/1
+ switchport mode access
+ switchport access vlan 10
+exit
+
+interface FastEthernet0/2
+ switchport mode access
+ switchport access vlan 20
+exit
+
+interface FastEthernet0/24
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+exit
+
+end
+write memory
+
+============================================================
+TEST YOUR WORK
+(Wait about a minute for links and routing to come up.)
+  On SwitchB: show vtp status
+     Expected: Client mode, domain cisco
+  On PC0: ping 192.168.10.2
+     Expected: Replies (VLAN 10 across the trunk)
+  On PC1: ping 192.168.20.2
+     Expected: Replies (VLAN 20 across the trunk)
+  On PC0: ping 192.168.20.1
+     Expected: Fails (different VLAN)

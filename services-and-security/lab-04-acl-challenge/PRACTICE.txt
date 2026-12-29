@@ -1,0 +1,118 @@
+PRACTICE COMMANDS - Extended ACL Exam Lab
+============================================================
+
+HOW TO PRACTISE
+1. Start an empty Packet Tracer file and add the devices listed below.
+2. Cable them exactly as shown. Add a serial module to a router if it has no serial ports.
+3. Click a router or switch > CLI. Answer "no" if asked to start the setup dialog.
+4. Type the commands one line at a time. Lines starting with ! are explanations.
+5. Run the tests at the end.
+
+DEVICES
+  Switch0 (2960-24TT)
+  Switch1 (2960-24TT)
+  Financial Web Server (Server-PT)
+  DNS Server (Server-PT)
+  Public Web Server (Server-PT)
+  A (PC-PT)
+  B (PC-PT)
+  C (PC-PT)
+  D (PC-PT)
+  Router1 (2621XM)
+  Router2 (2621XM)
+
+CABLING
+  Router1 Fa0/0  <-->  Switch1 Fa0/5
+  Switch1 Fa0/1  <-->  A Fa0
+  Switch1 Fa0/2  <-->  B Fa0
+  Switch1 Fa0/3  <-->  C Fa0
+  Switch1 Fa0/4  <-->  D Fa0
+  Switch0 Fa0/2  <-->  Financial Web Server Fa0
+  DNS Server Fa0  <-->  Switch0 Fa0/3
+  Public Web Server Fa0  <-->  Switch0 Fa0/4
+  Router2 S0/1  <-->  Router1 S0/1
+  Switch0 Fa0/1  <-->  Router1 Fa0/1
+
+PCs AND SERVERS (Desktop > IP Configuration)
+  Financial Web Server: IP 172.22.242.23  Mask 255.255.0.0  Gateway 172.22.242.30
+  DNS Server: IP 172.22.242.24  Mask 255.255.0.0  Gateway 172.22.242.30
+  Public Web Server: IP 172.22.242.25  Mask 255.255.0.0  Gateway 172.22.242.30
+  A: IP 192.168.33.1  Mask 255.255.255.0  Gateway 192.168.33.254  DNS 172.22.242.24
+  B: IP 192.168.33.2  Mask 255.255.255.0  Gateway 192.168.33.254  DNS 172.22.242.24
+  C: IP 192.168.33.3  Mask 255.255.255.0  Gateway 192.168.33.254  DNS 172.22.242.24
+  D: IP 192.168.33.4  Mask 255.255.255.0  Gateway 192.168.33.254  DNS 172.22.242.24
+
+SERVER SERVICES
+ Web servers > Services > HTTP: On
+ DNS server > Services > DNS: On
+ A record finance.lab -> 172.22.242.23
+ A record public.lab -> 172.22.242.25
+
+DEVICE: Switch0 - no configuration needed (defaults).
+
+DEVICE: Switch1 - no configuration needed (defaults).
+
+------------------------------------------------------------
+DEVICE: Router1
+------------------------------------------------------------
+enable
+configure terminal
+access-list 100 permit tcp host 192.168.33.3 host 172.22.242.23 eq www
+access-list 100 deny tcp 192.168.33.0 0.0.0.255 host 172.22.242.23 eq www
+access-list 100 permit ip any any
+
+interface FastEthernet0/0
+ ip address 192.168.33.254 255.255.255.0
+ no shutdown
+exit
+
+interface FastEthernet0/1
+ ip address 172.22.242.30 255.255.0.0
+ ip access-group 100 out
+ no shutdown
+exit
+
+interface Serial0/1
+ ip address 198.18.196.66 255.255.255.0
+ no shutdown
+exit
+
+router ospf 10
+ network 192.168.33.0 0.0.0.255 area 0
+ network 172.22.0.0 0.0.255.255 area 0
+ network 198.18.196.0 0.0.0.255 area 0
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+DEVICE: Router2
+------------------------------------------------------------
+enable
+configure terminal
+
+interface Serial0/1
+ ip address 198.18.196.65 255.255.255.0
+ clock rate 64000
+ no shutdown
+exit
+
+router ospf 10
+ network 198.18.196.0 0.0.0.255 area 0
+exit
+
+end
+write memory
+
+============================================================
+TEST YOUR WORK
+(Wait about a minute for links and routing to come up.)
+  On C: browse http://finance.lab
+     Expected: Loads
+  On A: browse http://finance.lab
+     Expected: Blocked
+  On A: browse http://public.lab
+     Expected: Loads
+  On Router1: show access-lists
+     Expected: Match counters increase

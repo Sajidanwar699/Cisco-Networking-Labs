@@ -1,0 +1,152 @@
+PRACTICE COMMANDS - OSPF with Central DHCP, DNS and HTTP
+============================================================
+
+HOW TO PRACTISE
+1. Start an empty Packet Tracer file and add the devices listed below.
+2. Cable them exactly as shown. Add a serial module to a router if it has no serial ports.
+3. Click a router or switch > CLI. Answer "no" if asked to start the setup dialog.
+4. Type the commands one line at a time. Lines starting with ! are explanations.
+5. Run the tests at the end.
+
+DEVICES
+  PC0 (PC-PT)
+  PC1 (PC-PT)
+  Switch0 (2960-24TT)
+  Switch1 (2960-24TT)
+  Islamabad (2621XM)
+  Peshawar (2621XM)
+  Lahore (2621XM)
+  DHCP (Server-PT)
+  DNS Server2 (Server-PT)
+  Switch2 (2960-24TT)
+  Http (Server-PT)
+  PC2 (PC-PT)
+
+CABLING
+  Islamabad S0/0  <-->  Peshawar S0/1
+  Peshawar S0/0  <-->  Lahore S0/1
+  PC0 Fa0  <-->  Switch0 Fa0/1
+  Switch0 Fa0/2  <-->  Islamabad Fa0/1
+  Lahore Fa0/1  <-->  Switch1 Fa0/2
+  Switch1 Fa0/1  <-->  PC1 Fa0
+  Switch0 Fa0/3  <-->  DHCP Fa0
+  Switch1 Fa0/4  <-->  DNS Server2 Fa0
+  Peshawar Fa0/0  <-->  Switch2 Fa0/1
+  Switch2 Fa0/2  <-->  Http Fa0
+  Switch2 Fa0/3  <-->  PC2 Fa0
+
+PCs AND SERVERS (Desktop > IP Configuration)
+  PC0: choose DHCP (after the routers and DHCP server are ready)
+  PC1: choose DHCP (after the routers and DHCP server are ready)
+  DHCP: IP 192.168.1.254  Mask 255.255.255.0  Gateway 192.168.1.1  DNS 192.168.4.254
+  DNS Server2: IP 192.168.4.254  Mask 255.255.255.0  Gateway 192.168.4.1  DNS 192.168.4.254
+  Http: IP 192.168.5.254  Mask 255.255.255.0  Gateway 192.168.5.1  DNS 192.168.4.254
+  PC2: choose DHCP (after the routers and DHCP server are ready)
+
+SERVER SERVICES
+ DHCP server > Services > DHCP (turn On). Create three pools, DNS 192.168.4.254, 100 users:
+   Gateway 192.168.1.1  Start 192.168.1.100  Mask 255.255.255.0
+   Gateway 192.168.4.1  Start 192.168.4.100  Mask 255.255.255.0
+   Gateway 192.168.5.1  Start 192.168.5.100  Mask 255.255.255.0
+   (edit the built-in serverPool for the 192.168.1.0 network)
+ DNS server > Services > DNS: On, A record ccna.com -> 192.168.5.254
+ Web server > Services > HTTP: On
+
+DEVICE: Switch0 - no configuration needed (defaults).
+
+DEVICE: Switch1 - no configuration needed (defaults).
+
+------------------------------------------------------------
+DEVICE: Islamabad
+------------------------------------------------------------
+enable
+configure terminal
+hostname Islamabad
+
+interface FastEthernet0/1
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+exit
+
+interface Serial0/0
+ ip address 192.168.2.1 255.255.255.0
+ clock rate 64000
+ no shutdown
+exit
+
+router ospf 10
+ network 192.168.1.0 0.0.0.255 area 0
+ network 192.168.2.0 0.0.0.255 area 0
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+DEVICE: Peshawar
+------------------------------------------------------------
+enable
+configure terminal
+hostname Peshawar
+
+interface FastEthernet0/0
+ ip address 192.168.5.1 255.255.255.0
+ ip helper-address 192.168.1.254
+ no shutdown
+exit
+
+interface Serial0/0
+ ip address 192.168.3.1 255.255.255.0
+ clock rate 64000
+ no shutdown
+exit
+
+interface Serial0/1
+ ip address 192.168.2.2 255.255.255.0
+ no shutdown
+exit
+
+router ospf 10
+ network 192.168.2.0 0.0.0.255 area 0
+ network 192.168.3.0 0.0.0.255 area 0
+ network 192.168.5.0 0.0.0.255 area 0
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+DEVICE: Lahore
+------------------------------------------------------------
+enable
+configure terminal
+hostname Lahore
+
+interface FastEthernet0/1
+ ip address 192.168.4.1 255.255.255.0
+ ip helper-address 192.168.1.254
+ no shutdown
+exit
+
+interface Serial0/1
+ ip address 192.168.3.2 255.255.255.0
+ no shutdown
+exit
+
+router ospf 10
+ network 192.168.3.0 0.0.0.255 area 0
+ network 192.168.4.0 0.0.0.255 area 0
+exit
+
+end
+write memory
+
+DEVICE: Switch2 - no configuration needed (defaults).
+
+============================================================
+TEST YOUR WORK
+(Wait about a minute for links and routing to come up.)
+  On PC0 / PC1 / PC2: ipconfig /renew
+     Expected: Address from the 192.168.1.x, .4.x or .5.x pool
+  On PC0: browse http://ccna.com
+     Expected: Page loads

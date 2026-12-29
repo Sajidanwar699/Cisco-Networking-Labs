@@ -1,0 +1,87 @@
+PRACTICE COMMANDS - Static NAT
+============================================================
+
+HOW TO PRACTISE
+1. Start an empty Packet Tracer file and add the devices listed below.
+2. Cable them exactly as shown. Add a serial module to a router if it has no serial ports.
+3. Click a router or switch > CLI. Answer "no" if asked to start the setup dialog.
+4. Type the commands one line at a time. Lines starting with ! are explanations.
+5. Run the tests at the end.
+
+DEVICES
+  Router0 (1841)
+  Router1 (1841)
+  Router2 (1841)
+
+CABLING
+  Router1 Fa0/1  <-->  Router2 Fa0/0
+  Router0 Fa0/0  <-->  Router1 Fa0/0
+
+------------------------------------------------------------
+DEVICE: Router0
+------------------------------------------------------------
+enable
+configure terminal
+
+no ip routing
+
+interface FastEthernet0/0
+ ip address 10.0.0.1 255.255.255.0
+ no shutdown
+exit
+
+ip default-gateway 10.0.0.2
+
+end
+write memory
+
+------------------------------------------------------------
+DEVICE: Router1
+------------------------------------------------------------
+enable
+configure terminal
+
+interface FastEthernet0/0
+ ip address 10.0.0.2 255.255.255.0
+ ip nat inside
+ no shutdown
+exit
+
+interface FastEthernet0/1
+ ip address 212.100.100.2 255.255.255.0
+ ip nat outside
+ no shutdown
+exit
+
+ip nat inside source static 10.0.0.1 212.100.100.10
+
+end
+write memory
+
+------------------------------------------------------------
+DEVICE: Router2
+------------------------------------------------------------
+enable
+configure terminal
+
+no ip routing
+
+interface FastEthernet0/0
+ ip address 212.100.100.1 255.255.255.0
+ no shutdown
+exit
+
+ip default-gateway 212.100.100.2
+
+end
+write memory
+
+============================================================
+TEST YOUR WORK
+(Wait about a minute for links and routing to come up.)
+  On Router0: ping 212.100.100.1
+     Expected: Replies
+  On Router1: show ip nat translations
+     Expected: 10.0.0.1 mapped to 212.100.100.10
+  On Router2: ping 212.100.100.10
+     Expected: Replies
