@@ -1,0 +1,160 @@
+PRACTICE COMMANDS - OSPFv3 Multi-Area (IPv6)
+============================================================
+
+HOW TO PRACTISE
+1. Start an empty Packet Tracer file and add the devices listed below.
+2. Cable them exactly as shown. Add a serial module to a router if it has no serial ports.
+3. Click a router or switch > CLI. Answer "no" if asked to start the setup dialog.
+4. Type the commands one line at a time. Lines starting with ! are explanations.
+5. Run the tests at the end.
+
+DEVICES
+  R-1 (2811)
+  R-2 (2811)
+  R-4 (2811)
+  R-5 (2811)
+  R-3 (2811)
+
+CABLING
+  R-2 Fa0/0  <-->  R-1 Fa0/0
+  R-1 Fa0/1  <-->  R-4 Fa0/1
+  R-5 Fa0/0  <-->  R-4 Fa0/0
+  R-2 Fa0/1  <-->  R-3 Fa0/1
+
+------------------------------------------------------------
+DEVICE: R-1
+------------------------------------------------------------
+enable
+configure terminal
+hostname R-1
+
+ipv6 unicast-routing
+
+ipv6 router ospf 10
+ router-id 1.1.1.1
+exit
+
+interface FastEthernet0/0
+ ipv6 address 2001:DB8:12::1/64
+ ipv6 ospf 10 area 0
+ no shutdown
+exit
+
+interface FastEthernet0/1
+ ipv6 address 2001:DB8:14::1/64
+ ipv6 ospf 10 area 0
+ no shutdown
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+DEVICE: R-2
+------------------------------------------------------------
+enable
+configure terminal
+hostname R-2
+
+ipv6 unicast-routing
+
+ipv6 router ospf 10
+ router-id 2.2.2.2
+exit
+
+interface FastEthernet0/0
+ ipv6 address 2001:DB8:12::2/64
+ ipv6 ospf 10 area 0
+ no shutdown
+exit
+
+interface FastEthernet0/1
+ ipv6 address 2001:DB8:23::2/64
+ ipv6 ospf 10 area 1
+ no shutdown
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+DEVICE: R-4
+------------------------------------------------------------
+enable
+configure terminal
+hostname R-4
+
+ipv6 unicast-routing
+
+ipv6 router ospf 10
+ router-id 4.4.4.4
+exit
+
+interface FastEthernet0/0
+ ipv6 address 2001:DB8:45::4/64
+ ipv6 ospf 10 area 2
+ no shutdown
+exit
+
+interface FastEthernet0/1
+ ipv6 address 2001:DB8:14::4/64
+ ipv6 ospf 10 area 0
+ no shutdown
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+DEVICE: R-5
+------------------------------------------------------------
+enable
+configure terminal
+hostname R-5
+
+ipv6 unicast-routing
+
+ipv6 router ospf 10
+ router-id 5.5.5.5
+exit
+
+interface FastEthernet0/0
+ ipv6 address 2001:DB8:45::5/64
+ ipv6 ospf 10 area 2
+ no shutdown
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+DEVICE: R-3
+------------------------------------------------------------
+enable
+configure terminal
+hostname R-3
+
+ipv6 unicast-routing
+
+ipv6 router ospf 10
+ router-id 3.3.3.3
+exit
+
+interface FastEthernet0/1
+ ipv6 address 2001:DB8:23::3/64
+ ipv6 ospf 10 area 1
+ no shutdown
+exit
+
+end
+write memory
+
+============================================================
+TEST YOUR WORK
+(Wait about a minute for links and routing to come up.)
+  On R-3: show ipv6 route ospf
+     Expected: `OI` routes to the other areas
+  On R-3: ping 2001:db8:45::5
+     Expected: Replies
+  On R-1: show ipv6 ospf neighbor
+     Expected: R-2 and R-4 in FULL state

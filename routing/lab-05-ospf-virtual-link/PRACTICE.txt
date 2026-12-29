@@ -1,0 +1,161 @@
+PRACTICE COMMANDS - OSPF Virtual Link
+============================================================
+
+HOW TO PRACTISE
+1. Start an empty Packet Tracer file and add the devices listed below.
+2. Cable them exactly as shown. Add a serial module to a router if it has no serial ports.
+3. Click a router or switch > CLI. Answer "no" if asked to start the setup dialog.
+4. Type the commands one line at a time. Lines starting with ! are explanations.
+5. Run the tests at the end.
+
+DEVICES
+  R-1 (2621XM)
+  R-2 (2621XM)
+  R-3 (2621XM)
+  R-4 (2621XM)
+
+CABLING
+  R-2 S0/1  <-->  R-3 S0/1
+  R-3 S0/0  <-->  R-4 S0/0
+  R-1 S0/0  <-->  R-2 S0/0
+
+------------------------------------------------------------
+DEVICE: R-1
+------------------------------------------------------------
+enable
+configure terminal
+hostname R-1
+
+interface Loopback0
+ ip address 10.10.10.10 255.255.255.255
+exit
+
+interface Loopback1
+ ip address 11.0.0.1 255.255.255.0
+exit
+
+interface Loopback2
+ ip address 11.0.1.1 255.255.255.0
+exit
+
+interface Loopback3
+ ip address 11.0.2.1 255.255.255.0
+exit
+
+interface Loopback4
+ ip address 11.0.3.1 255.255.255.0
+exit
+
+interface Serial0/0
+ ip address 1.1.1.1 255.0.0.0
+ clock rate 64000
+ no shutdown
+exit
+
+router ospf 10
+ router-id 10.10.10.10
+ area 2 virtual-link 30.30.30.30
+ network 1.1.1.1 0.0.0.0 area 2
+ network 10.10.10.10 0.0.0.0 area 2
+ network 11.0.0.0 0.255.255.255 area 1
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+DEVICE: R-2
+------------------------------------------------------------
+enable
+configure terminal
+hostname R-2
+
+interface Loopback0
+ ip address 20.20.20.20 255.255.255.255
+exit
+
+interface Serial0/0
+ ip address 1.1.1.2 255.0.0.0
+ no shutdown
+exit
+
+interface Serial0/1
+ ip address 2.2.2.1 255.0.0.0
+ clock rate 64000
+ no shutdown
+exit
+
+router ospf 10
+ router-id 20.20.20.20
+ network 0.0.0.0 255.255.255.255 area 2
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+DEVICE: R-3
+------------------------------------------------------------
+enable
+configure terminal
+hostname R-3
+
+interface Loopback0
+ ip address 30.30.30.30 255.255.255.255
+exit
+
+interface Serial0/0
+ ip address 3.3.3.1 255.0.0.0
+ clock rate 64000
+ no shutdown
+exit
+
+interface Serial0/1
+ ip address 2.2.2.2 255.0.0.0
+ no shutdown
+exit
+
+router ospf 10
+ router-id 30.30.30.30
+ area 2 virtual-link 10.10.10.10
+ network 2.2.2.2 0.0.0.0 area 2
+ network 30.30.30.30 0.0.0.0 area 2
+ network 3.3.3.1 0.0.0.0 area 0
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+DEVICE: R-4
+------------------------------------------------------------
+enable
+configure terminal
+hostname R-4
+
+interface Loopback0
+ ip address 40.40.40.40 255.255.255.255
+exit
+
+interface Serial0/0
+ ip address 3.3.3.2 255.0.0.0
+ no shutdown
+exit
+
+router ospf 10
+ router-id 40.40.40.40
+ network 0.0.0.0 255.255.255.255 area 0
+exit
+
+end
+write memory
+
+============================================================
+TEST YOUR WORK
+(Wait about a minute for links and routing to come up.)
+  On R-1: show ip ospf virtual-links
+     Expected: Link to 30.30.30.30 is up
+  On R-4: show ip route ospf
+     Expected: `O IA` routes to the 11.0.x.x loopbacks
+  On R-4: ping 11.0.3.1
+     Expected: Replies

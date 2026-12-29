@@ -1,0 +1,170 @@
+PRACTICE COMMANDS - EIGRP on a Four-Router Square
+============================================================
+
+HOW TO PRACTISE
+1. Start an empty Packet Tracer file and add the devices listed below.
+2. Cable them exactly as shown. Add a serial module to a router if it has no serial ports.
+3. Click a router or switch > CLI. Answer "no" if asked to start the setup dialog.
+4. Type the commands one line at a time. Lines starting with ! are explanations.
+5. Run the tests at the end.
+
+DEVICES
+  Router0 (Router-PT)
+  Router1 (Router-PT)
+  Router2 (Router-PT)
+  Router3 (Router-PT)
+  PC0 (PC-PT)
+  PC1 (PC-PT)
+  PC2 (PC-PT)
+  PC3 (PC-PT)
+
+CABLING
+  Router0 Fa4/0  <-->  Router1 Fa4/0
+  Router0 Fa5/0  <-->  Router2 Fa5/0
+  Router1 Fa5/0  <-->  Router3 Fa5/0
+  Router2 Fa4/0  <-->  Router3 Fa4/0
+  PC0 Fa0  <-->  Router0 Fa0/0
+  PC2 Fa0  <-->  Router2 Fa0/0
+  Router3 Fa0/0  <-->  PC3 Fa0
+  Router1 Fa0/0  <-->  PC1 Fa0
+
+PCs AND SERVERS (Desktop > IP Configuration)
+  PC0: IP 192.168.1.1  Mask 255.255.255.0  Gateway 192.168.1.2
+  PC1: IP 192.168.2.1  Mask 255.255.255.0  Gateway 192.168.2.2
+  PC2: IP 192.168.3.1  Mask 255.255.255.0  Gateway 192.168.3.2
+  PC3: IP 192.168.4.1  Mask 255.255.255.0  Gateway 192.168.4.2
+
+------------------------------------------------------------
+DEVICE: Router0
+------------------------------------------------------------
+enable
+configure terminal
+
+interface FastEthernet0/0
+ ip address 192.168.1.2 255.255.255.0
+ no shutdown
+exit
+
+interface FastEthernet4/0
+ ip address 10.0.0.1 255.255.255.0
+ no shutdown
+exit
+
+interface FastEthernet5/0
+ ip address 20.0.0.1 255.255.255.0
+ no shutdown
+exit
+
+router eigrp 100
+ network 10.0.0.0
+ network 192.168.1.0
+ network 20.0.0.0
+ no auto-summary
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+DEVICE: Router1
+------------------------------------------------------------
+enable
+configure terminal
+
+interface FastEthernet0/0
+ ip address 192.168.2.2 255.255.255.0
+ no shutdown
+exit
+
+interface FastEthernet4/0
+ ip address 10.0.0.2 255.255.255.0
+ no shutdown
+exit
+
+interface FastEthernet5/0
+ ip address 30.0.0.1 255.255.255.0
+ no shutdown
+exit
+
+router eigrp 100
+ network 10.0.0.0
+ network 30.0.0.0
+ network 192.168.2.0
+ no auto-summary
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+DEVICE: Router2
+------------------------------------------------------------
+enable
+configure terminal
+
+interface FastEthernet0/0
+ ip address 192.168.3.2 255.255.255.0
+ no shutdown
+exit
+
+interface FastEthernet4/0
+ ip address 40.0.0.1 255.255.255.0
+ no shutdown
+exit
+
+interface FastEthernet5/0
+ ip address 20.0.0.2 255.255.255.0
+ no shutdown
+exit
+
+router eigrp 100
+ passive-interface default
+ no passive-interface FastEthernet5/0
+ network 20.0.0.0
+ network 40.0.0.0
+ network 192.168.3.0
+ no auto-summary
+ no passive-interface FastEthernet4/0
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+DEVICE: Router3
+------------------------------------------------------------
+enable
+configure terminal
+
+interface FastEthernet0/0
+ ip address 192.168.4.2 255.255.255.0
+ no shutdown
+exit
+
+interface FastEthernet4/0
+ ip address 40.0.0.2 255.255.255.0
+ no shutdown
+exit
+
+interface FastEthernet5/0
+ ip address 30.0.0.2 255.255.255.0
+ no shutdown
+exit
+
+router eigrp 100
+ network 192.168.4.0
+ network 30.0.0.0
+ network 40.0.0.0
+ no auto-summary
+exit
+
+end
+write memory
+
+============================================================
+TEST YOUR WORK
+(Wait about a minute for links and routing to come up.)
+  On Router2: show ip eigrp neighbors
+     Expected: Router0 and Router3
+  On PC2: tracert 192.168.4.1
+     Expected: Goes directly from Router2 to Router3

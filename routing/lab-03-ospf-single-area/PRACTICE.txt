@@ -1,0 +1,119 @@
+PRACTICE COMMANDS - Single-Area OSPF
+============================================================
+
+HOW TO PRACTISE
+1. Start an empty Packet Tracer file and add the devices listed below.
+2. Cable them exactly as shown. Add a serial module to a router if it has no serial ports.
+3. Click a router or switch > CLI. Answer "no" if asked to start the setup dialog.
+4. Type the commands one line at a time. Lines starting with ! are explanations.
+5. Run the tests at the end.
+
+DEVICES
+  PC0 (PC-PT)
+  PC1 (PC-PT)
+  Switch0 (2960-24TT)
+  Switch1 (2960-24TT)
+  Islamabad (2621XM)
+  Peshawar (2621XM)
+  Lahore (2621XM)
+
+CABLING
+  Islamabad S0/0  <-->  Peshawar S0/1
+  Peshawar S0/0  <-->  Lahore S0/1
+  PC0 Fa0  <-->  Switch0 Fa0/1
+  Switch0 Fa0/2  <-->  Islamabad Fa0/1
+  Lahore Fa0/1  <-->  Switch1 Fa0/2
+  Switch1 Fa0/1  <-->  PC1 Fa0
+
+PCs AND SERVERS (Desktop > IP Configuration)
+  PC0: IP 192.168.1.10  Mask 255.255.255.0  Gateway 192.168.1.1
+  PC1: IP 192.168.4.10  Mask 255.255.255.0  Gateway 192.168.4.1
+
+DEVICE: Switch0 - no configuration needed (defaults).
+
+DEVICE: Switch1 - no configuration needed (defaults).
+
+------------------------------------------------------------
+DEVICE: Islamabad
+------------------------------------------------------------
+enable
+configure terminal
+hostname Islamabad
+
+interface FastEthernet0/1
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+exit
+
+interface Serial0/0
+ ip address 192.168.2.1 255.255.255.0
+ clock rate 64000
+ no shutdown
+exit
+
+router ospf 10
+ network 192.168.1.0 0.0.0.255 area 0
+ network 192.168.2.0 0.0.0.255 area 0
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+DEVICE: Peshawar
+------------------------------------------------------------
+enable
+configure terminal
+hostname Peshawar
+
+interface Serial0/0
+ ip address 192.168.3.1 255.255.255.0
+ clock rate 64000
+ no shutdown
+exit
+
+interface Serial0/1
+ ip address 192.168.2.2 255.255.255.0
+ no shutdown
+exit
+
+router ospf 10
+ network 192.168.2.0 0.0.0.255 area 0
+ network 192.168.3.0 0.0.0.255 area 0
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+DEVICE: Lahore
+------------------------------------------------------------
+enable
+configure terminal
+hostname Lahore
+
+interface FastEthernet0/1
+ ip address 192.168.4.1 255.255.255.0
+ no shutdown
+exit
+
+interface Serial0/1
+ ip address 192.168.3.2 255.255.255.0
+ no shutdown
+exit
+
+router ospf 10
+ network 192.168.3.0 0.0.0.255 area 0
+ network 192.168.4.0 0.0.0.255 area 0
+exit
+
+end
+write memory
+
+============================================================
+TEST YOUR WORK
+(Wait about a minute for links and routing to come up.)
+  On PC0: ping 192.168.4.10
+     Expected: Replies
+  On Peshawar: show ip ospf neighbor
+     Expected: Two neighbours in FULL state

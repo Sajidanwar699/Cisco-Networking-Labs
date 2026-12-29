@@ -1,0 +1,212 @@
+PRACTICE COMMANDS - Route Redistribution between OSPF and EIGRP
+============================================================
+
+HOW TO PRACTISE
+1. Start an empty Packet Tracer file and add the devices listed below.
+2. Cable them exactly as shown. Add a serial module to a router if it has no serial ports.
+3. Click a router or switch > CLI. Answer "no" if asked to start the setup dialog.
+4. Type the commands one line at a time. Lines starting with ! are explanations.
+5. Run the tests at the end.
+
+DEVICES
+  R2EIGRP (2621XM)
+  R1EIGRP (2620XM)
+  Redistribution (2621XM)
+  R2OSPF (2621XM)
+  R1OSPF (2620XM)
+  Switch0 (2960-24TT)
+  PC2 (PC-PT)
+  Switch1 (2960-24TT)
+  PC3 (PC-PT)
+
+CABLING
+  R1EIGRP S0/1  <-->  Redistribution S0/1
+  Redistribution S0/0  <-->  R1OSPF S0/0
+  R1OSPF S0/1  <-->  R2OSPF S0/1
+  R2EIGRP S0/0  <-->  R1EIGRP S0/0
+  R2EIGRP Fa0/0  <-->  Switch0 Fa0/1
+  Switch0 Fa0/2  <-->  PC2 Fa0
+  R2OSPF Fa0/0  <-->  Switch1 Fa0/1
+  Switch1 Fa0/2  <-->  PC3 Fa0
+
+PCs AND SERVERS (Desktop > IP Configuration)
+  PC2: IP 80.1.1.2  Mask 255.0.0.0  Gateway 80.1.1.1
+  PC3: IP 70.1.1.2  Mask 255.0.0.0  Gateway 70.1.1.1
+
+------------------------------------------------------------
+DEVICE: R2EIGRP
+------------------------------------------------------------
+enable
+configure terminal
+hostname R2EIGRP
+
+interface Loopback0
+ ip address 192.168.1.1 255.255.255.0
+exit
+
+interface FastEthernet0/0
+ ip address 80.1.1.1 255.0.0.0
+ no shutdown
+exit
+
+interface Serial0/0
+ ip address 12.1.1.2 255.0.0.0
+ clock rate 64000
+ no shutdown
+exit
+
+router eigrp 1
+ network 12.0.0.0
+ network 192.168.1.0
+ network 80.0.0.0
+ auto-summary
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+DEVICE: R1EIGRP
+------------------------------------------------------------
+enable
+configure terminal
+hostname R1EIGRP
+
+interface Loopback0
+ ip address 192.168.2.2 255.255.255.0
+exit
+
+interface Serial0/0
+ ip address 12.1.1.1 255.0.0.0
+ no shutdown
+exit
+
+interface Serial0/1
+ ip address 25.1.1.1 255.0.0.0
+ clock rate 64000
+ no shutdown
+exit
+
+router eigrp 1
+ network 12.0.0.0
+ network 25.0.0.0
+ network 192.168.2.0
+ auto-summary
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+DEVICE: Redistribution
+------------------------------------------------------------
+enable
+configure terminal
+hostname Redistribution
+
+interface Loopback0
+ ip address 192.168.5.5 255.255.255.0
+exit
+
+interface Serial0/0
+ ip address 53.1.1.1 255.0.0.0
+ clock rate 64000
+ no shutdown
+exit
+
+interface Serial0/1
+ ip address 25.1.1.2 255.0.0.0
+ no shutdown
+exit
+
+router eigrp 1
+ network 25.0.0.0
+ network 53.0.0.0
+ network 192.168.5.0
+ auto-summary
+ redistribute ospf 1 metric 10000 100 255 1 1500
+exit
+
+router ospf 1
+ redistribute eigrp 1 subnets
+ network 53.1.1.1 0.0.0.0 area 0
+ network 192.168.5.5 0.0.0.0 area 0
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+DEVICE: R2OSPF
+------------------------------------------------------------
+enable
+configure terminal
+hostname R2OSPF
+
+interface Loopback0
+ ip address 192.168.4.4 255.255.255.0
+exit
+
+interface FastEthernet0/0
+ ip address 70.1.1.1 255.0.0.0
+ no shutdown
+exit
+
+interface Serial0/1
+ ip address 34.1.1.2 255.0.0.0
+ no shutdown
+exit
+
+router ospf 1
+ network 34.1.1.0 0.0.0.255 area 0
+ network 192.168.4.0 0.0.0.255 area 0
+ network 70.0.0.0 0.255.255.255 area 0
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+DEVICE: R1OSPF
+------------------------------------------------------------
+enable
+configure terminal
+hostname R1OSPF
+
+interface Loopback0
+ ip address 192.168.3.3 255.255.255.0
+exit
+
+interface Serial0/0
+ ip address 53.1.1.2 255.0.0.0
+ no shutdown
+exit
+
+interface Serial0/1
+ ip address 34.1.1.1 255.0.0.0
+ clock rate 64000
+ no shutdown
+exit
+
+router ospf 1
+ network 34.0.0.0 0.255.255.255 area 0
+ network 53.0.0.0 0.255.255.255 area 0
+ network 192.168.3.0 0.0.0.255 area 0
+exit
+
+end
+write memory
+
+DEVICE: Switch0 - no configuration needed (defaults).
+
+DEVICE: Switch1 - no configuration needed (defaults).
+
+============================================================
+TEST YOUR WORK
+(Wait about a minute for links and routing to come up.)
+  On PC2: ping 70.1.1.2
+     Expected: Replies (EIGRP LAN to OSPF LAN)
+  On R2EIGRP: show ip route
+     Expected: `D EX` routes for OSPF networks
+  On R2OSPF: show ip route
+     Expected: `O E2` routes for EIGRP networks
